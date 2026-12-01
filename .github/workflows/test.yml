@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m pip install playwright==1.65.2
+          python3 -m playwright install --with-deps --only-shell chromium
+      - name: Check landing pages
+        run: |
+          pages=$(mktemp -d)
+          trap 'rm -rf "$pages"' EXIT
+          for variant in a b c; do
+            sed "s/\"variant\": \"a\"/\"variant\": \"$variant\"/" skills/prfaq-smoke-test/assets/landing.html > "$pages/$variant.html"
+          done
+          python3 skills/prfaq-smoke-test/scripts/check_pages.py "$pages/a.html" "$pages/b.html" "$pages/c.html"
