@@ -6,5 +6,6 @@
     "name": "Rob"
   },
   "license": "MIT",
-  "repository": "https://github.com/robfold/prfaq-smoke-test"
+  "repository": "https://github.com/robfold/prfaq-smoke-test",
+  "homepage": "https://github.com/robfold/prfaq-smoke-test#readme"
 }
