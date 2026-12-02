@@ -60,6 +60,22 @@ npx skills add robfold/prfaq-smoke-test
 
 비교 스크립트는 Python 3만 있으면 됩니다. 랜딩페이지는 빌드 단계와 의존성이 없습니다. 페이지 점검 스크립트(`scripts/check_pages.py`)는 클릭 시험에 Playwright를 씁니다(`pip install playwright && playwright install chromium`). Playwright가 없으면 세 페이지 비교만 하고, 클릭 시험은 「확인 안 됨」으로 표시합니다.
 
+## 시험
+
+Python 가상환경에서 Playwright와 Chromium을 설치한 뒤 세 변형을 검사합니다.
+
+```sh
+python3 -m pip install playwright==1.65.2
+python3 -m playwright install --with-deps --only-shell chromium
+
+pages=$(mktemp -d)
+trap 'rm -rf "$pages"' EXIT
+for variant in a b c; do
+  sed "s/\"variant\": \"a\"/\"variant\": \"$variant\"/" skills/prfaq-smoke-test/assets/landing.html > "$pages/$variant.html"
+done
+python3 skills/prfaq-smoke-test/scripts/check_pages.py "$pages/a.html" "$pages/b.html" "$pages/c.html"
+```
+
 ## 다른 방법이 맞을 때
 
 이미 출시해서 트래픽이 있는 제품이면, 제품 분석 도구의 A/B 테스트를 쓰세요. PR/FAQ 문서만 필요하면 2단계에서 멈추면 됩니다.

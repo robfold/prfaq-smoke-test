@@ -60,6 +60,22 @@ The agent writes and builds everything locally. Publishing the pages, collecting
 
 The comparison script needs only Python 3. The landing page needs no build step and no dependencies. The page checker (`scripts/check_pages.py`) uses Playwright for its click test (`pip install playwright && playwright install chromium`); without it, the checker still compares the three pages and marks the click test as unverified.
 
+## Testing
+
+In a Python virtual environment, install Playwright and Chromium, then check all three variants.
+
+```sh
+python3 -m pip install playwright==1.65.2
+python3 -m playwright install --with-deps --only-shell chromium
+
+pages=$(mktemp -d)
+trap 'rm -rf "$pages"' EXIT
+for variant in a b c; do
+  sed "s/\"variant\": \"a\"/\"variant\": \"$variant\"/" skills/prfaq-smoke-test/assets/landing.html > "$pages/$variant.html"
+done
+python3 skills/prfaq-smoke-test/scripts/check_pages.py "$pages/a.html" "$pages/b.html" "$pages/c.html"
+```
+
 ## When to use something else
 
 If the product already ships and has traffic, run an A/B test in your own product analytics instead. If you only need the PR/FAQ document, stop after step 2.
